@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HP1 Discovery Bingo — CHL5103H</title>
+<style>
+  :root {
+    --teal-950:#042f2e; --teal-900:#134e4a; --teal-800:#115e59; --teal-700:#0f766e;
+    --teal-100:#ccfbf1; --amber-400:#fbbf24; --amber-300:#fcd34d; --amber-100:#fef3c7;
+    --stone-100:#f5f5f4; --stone-200:#e7e5e4; --stone-300:#d6d3d1; --stone-400:#a8a29e;
+    --stone-500:#78716c; --stone-600:#57534e; --stone-800:#292524; --stone-900:#1c1917;
+    --rose-500:#f43f5e; --rose-100:#ffe4e6; --rose-800:#9f1239;
+    --violet-500:#8b5cf6; --violet-100:#ede9fe; --violet-800:#5b21b6;
+    --sky-500:#0ea5e9; --sky-100:#e0f2fe; --sky-800:#075985;
+    --green-500:#10b981; --green-100:#d1fae5; --green-800:#065f46;
+    --white:#fff;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--stone-100); color:var(--stone-900); line-height:1.4; }
+  .serif { font-family:Georgia,"Times New Roman",serif; }
+  .wrap { max-width:1100px; margin:0 auto; padding:12px; }
+  .card { background:var(--white); border-radius:20px; box-shadow:0 1px 3px rgba(0,0,0,.08);
+    border:1px solid var(--stone-200); }
+  button { font-family:inherit; cursor:pointer; border:none; }
+  .hidden { display:none !important; }
+
+  /* join screen */
+  .join-bg { min-height:100vh; background:linear-gradient(to bottom,var(--teal-950),var(--teal-900) 60%,var(--stone-100));
+    padding:32px 16px; }
+  .join-inner { max-width:640px; margin:0 auto; }
+  .instr { border-radius:16px; padding:14px 18px; background:var(--teal-950); color:var(--teal-100);
+    box-shadow:0 1px 3px rgba(0,0,0,.1); }
+  .instr .lbl { font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--amber-300); margin-bottom:8px; }
+  .instr ol { display:grid; gap:8px 20px; list-style:none; }
+  @media(min-width:640px){ .instr ol { grid-template-columns:repeat(2,1fr); } }
+  @media(min-width:900px){ .instr ol { grid-template-columns:repeat(5,1fr); } }
+  .instr li { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:500; }
+  .instr .num { flex:none; width:20px; height:20px; border-radius:50%; background:var(--amber-400);
+    color:var(--teal-950); font-weight:800; font-size:11px; display:flex; align-items:center; justify-content:center;
+    font-family:Georgia,serif; }
+  .join-card { margin-top:20px; background:var(--white); border-radius:24px; padding:28px;
+    box-shadow:0 10px 30px rgba(0,0,0,.15); }
+  .eyebrow { font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--teal-700); }
+  h1.title { font-size:36px; font-weight:900; letter-spacing:-.02em; color:var(--teal-950); margin-top:4px; }
+  .sub { color:var(--stone-600); margin-top:8px; font-size:15px; }
+  label.fld { display:block; font-size:14px; font-weight:600; color:var(--stone-800); margin-top:22px; }
+  label.fld span { font-weight:400; color:var(--stone-500); }
+  input.name, input.text, textarea.text, input.code {
+    width:100%; border:2px solid var(--stone-300); border-radius:16px; padding:12px 16px;
+    font-size:17px; outline:none; margin-top:8px; transition:border-color .15s; }
+  input:focus, textarea:focus { border-color:var(--teal-700); }
+  .btn-primary { width:100%; background:var(--teal-900); color:#fff; border-radius:16px;
+    padding:14px; font-size:17px; font-weight:700; margin-top:16px; transition:background .15s,transform .1s; }
+  .btn-primary:hover { background:var(--teal-800); }
+  .btn-primary:active { transform:scale(.99); }
+  .btn-primary:disabled { opacity:.5; cursor:default; }
+  .fineprint { font-size:12px; color:var(--stone-500); margin-top:16px; line-height:1.5; }
+  .err { color:var(--rose-500); font-size:14px; margin-top:8px; }
+  .warnbox { margin-top:12px; background:var(--amber-100); color:#92400e; border-radius:12px; padding:12px; font-size:12px; }
+
+  /* header */
+  .hdr { margin-top:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:12px; padding:12px 16px; }
+  .hdr h1 { font-size:22px; font-weight:900; color:var(--teal-950); letter-spacing:-.02em; }
+  .timer { border-radius:14px; padding:8px 16px; font-family:ui-monospace,Menlo,monospace;
+    font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .timer.run { background:var(--teal-900); color:#fff; }
+  .timer.idle { background:var(--stone-100); color:var(--stone-500); }
+  .timer.up { background:var(--rose-100); color:var(--rose-800); animation:pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity:.5; } }
+  .whoami { font-size:14px; color:var(--stone-600); }
+  .whoami b { color:var(--stone-900); }
+  .badge-bingo { background:var(--amber-400); color:var(--teal-950); border-radius:999px;
+    padding:2px 8px; font-size:12px; font-weight:900; margin-left:6px; }
+  .btn-ghost { background:var(--stone-100); color:var(--stone-600); border-radius:14px;
+    padding:8px 12px; font-size:14px; font-weight:500; }
+  .btn-ghost:hover { background:var(--stone-200); }
+
+  /* instructor controls */
+  .ctrls { margin-top:12px; display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+    background:var(--teal-950); color:#fff; border-radius:16px; padding:14px; }
+  .ctrls .ttl { font-size:14px; font-weight:600; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--teal-100); margin-right:8px; }
+  .ctrls button { border-radius:14px; padding:8px 16px; font-size:14px; font-weight:600; }
+  .b-white { background:#fff; color:var(--teal-950); } .b-white:hover{ background:var(--teal-100); }
+  .b-rose { background:var(--rose-500); color:#fff; } .b-rose:hover{ opacity:.9; }
+  .b-teal { background:var(--teal-800); color:#fff; } .b-teal:hover{ background:var(--teal-700); }
+  .b-amber { background:var(--amber-400); color:var(--teal-950); } .b-amber:hover{ background:var(--amber-300); }
+  .ctrls .meta { font-size:12px; color:var(--teal-100); }
+
+  /* board */
+  .board-wrap { margin-top:12px; padding:16px; }
+  @media(max-width:640px){ .board-wrap { padding:8px; } }
+  .board-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+    margin-bottom:10px; padding:0 4px; }
+  .board-top .lead { font-size:15px; font-weight:600; color:var(--teal-950); }
+  .legend { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+  .legend span { display:flex; align-items:center; gap:4px; font-size:11px; font-weight:600; color:var(--stone-500); }
+  .dot { width:8px; height:8px; border-radius:50%; }
+  .dot.SOLO{background:var(--green-500);} .dot.PARTNER{background:var(--sky-500);}
+  .dot.ACTION{background:var(--amber-400);}
+  .bingo-hdr { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+  .bingo-hdr div { display:flex; align-items:center; justify-content:center; background:var(--teal-950);
+    color:var(--amber-300); border-radius:8px; padding:6px 0; font-family:Georgia,serif; font-weight:900;
+    font-size:24px; }
+  @media(max-width:640px){ .bingo-hdr div { font-size:16px; } }
+  .grid { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:6px; }
+  .sq { position:relative; min-height:96px; border-radius:10px; border:2px solid var(--stone-300);
+    background:#fff; color:var(--stone-800); padding:8px 9px; text-align:left;
+    transition:transform .12s,box-shadow .12s,border-color .12s; display:flex; flex-direction:column; }
+  .sq:hover { transform:scale(1.03); box-shadow:0 8px 20px rgba(0,0,0,.15); border-color:var(--teal-700); z-index:5; }
+  .sq:active { transform:scale(.97); }
+  .sq.done { border-color:var(--teal-900); background:var(--teal-800); color:var(--teal-100); }
+  .sq-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:3px; }
+  .sq-num { font-size:13px; font-weight:900; color:var(--stone-400); }
+  .sq.done .sq-num { color:var(--teal-100); }
+  .sq-check { color:var(--amber-300); font-weight:900; font-size:16px; line-height:1; }
+  .sq-txt { font-size:12.5px; font-weight:500; line-height:1.32; }
+  @media(max-width:900px){ .sq-txt { font-size:11px; } .sq { min-height:84px; } }
+  @media(max-width:640px){ .grid { grid-template-columns:repeat(3,1fr); } .sq-txt { font-size:12px; } }
+  @media(max-width:420px){ .grid { grid-template-columns:repeat(2,1fr); } }
+  .progress { margin-top:12px; height:10px; border-radius:999px; background:var(--stone-100); overflow:hidden; }
+  .progress > div { height:100%; border-radius:999px; background:var(--teal-700); transition:width .5s; }
+
+  /* panels grid */
+  .panels { margin-top:12px; display:grid; gap:12px; }
+  @media(min-width:768px){ .panels { grid-template-columns:1fr 1fr; } }
+  @media(min-width:1100px){ .panels.instr3 { grid-template-columns:1fr 1fr 1fr; } }
+  .panel { padding:16px; }
+  .panel h2 { font-size:20px; font-weight:800; color:var(--teal-950); }
+  .panel .note { font-size:12px; color:var(--stone-500); margin-top:4px; }
+  .podium-row { display:flex; align-items:center; justify-content:space-between; border-radius:16px;
+    border:1px solid var(--stone-200); background:var(--stone-100); padding:12px; margin-top:8px; }
+  .podium-row.win { border-color:var(--amber-300); background:#fffbeb; }
+  .rank { width:36px; height:36px; border-radius:50%; background:var(--teal-900); color:var(--amber-300);
+    font-family:Georgia,serif; font-weight:900; font-size:16px; display:flex; align-items:center; justify-content:center; }
+  .podium-left { display:flex; align-items:center; gap:12px; }
+  .podium-name { font-size:14px; font-weight:600; }
+  .podium-sub { font-size:12px; color:var(--stone-500); }
+  .black { background:var(--teal-900); color:#fff; border-radius:999px; padding:4px 8px; font-size:10px; font-weight:700; }
+  .lb-row { display:flex; align-items:center; gap:12px; border-radius:12px; background:var(--stone-100);
+    padding:8px 12px; margin-top:6px; }
+  .lb-row .nm { display:flex; align-items:center; gap:8px; font-size:14px; }
+  .lb-bar { margin-top:4px; height:6px; border-radius:999px; background:var(--stone-200); overflow:hidden; }
+  .lb-bar > div { height:100%; background:var(--teal-700); transition:width .5s; }
+  .lb-count { font-family:ui-monospace,monospace; font-size:12px; font-weight:600; color:var(--stone-600); }
+  .mini-bingo { background:var(--amber-100); color:#92400e; border-radius:999px; padding:2px 6px; font-size:9px; font-weight:700; }
+  .scroll { max-height:300px; overflow:auto; padding-right:4px; }
+  .feed-item { border-radius:16px; border:1px solid var(--stone-200); padding:12px; margin-top:8px; }
+  .feed-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+  .feed-name { font-size:14px; font-weight:600; }
+  .type-pill { border-radius:999px; padding:2px 8px; font-size:9px; font-weight:700; text-transform:uppercase; }
+  .type-SOLO{background:var(--green-100);color:var(--green-800);}
+  .type-PARTNER{background:var(--sky-100);color:var(--sky-800);}
+  .type-ACTION{background:var(--amber-100);color:#92400e;}
+  .feed-q { margin-top:4px; font-size:11px; font-style:italic; color:var(--stone-500); }
+  .feed-a { margin-top:6px; font-size:14px; color:var(--stone-800); }
+  .feed-meta { margin-top:4px; font-size:10px; color:var(--stone-400); }
+  .search { width:100%; border:1px solid var(--stone-300); border-radius:16px; padding:8px 12px;
+    font-size:14px; outline:none; margin-top:12px; }
+  .heat { margin-top:12px; display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+  .heat div { height:48px; border-radius:12px; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; font-size:12px; font-weight:600; }
+
+  /* instructor dropdown */
+  .instr-pop { position:relative; }
+  .instr-pop .menu { position:absolute; right:0; top:calc(100% + 8px); width:256px; background:#fff;
+    border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.15); border:1px solid var(--stone-200);
+    padding:12px; z-index:40; }
+  .mode-pill { background:var(--violet-100); color:var(--violet-800); border-radius:14px; padding:8px 12px;
+    font-size:14px; font-weight:600; }
+
+  /* modal */
+  .overlay { position:fixed; inset:0; z-index:50; background:rgba(28,25,23,.6); backdrop-filter:blur(2px);
+    display:flex; align-items:center; justify-content:center; padding:14px; }
+  @media(max-width:768px){ .overlay { align-items:flex-end; } }
+  .modal { width:100%; max-width:640px; background:#fff; border-radius:24px; padding:24px;
+    box-shadow:0 20px 50px rgba(0,0,0,.3); }
+  .modal-top { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+  .modal h3 { font-size:24px; font-weight:900; color:var(--teal-950); margin-top:8px; }
+  .x { background:var(--stone-100); border-radius:50%; width:32px; height:32px; font-size:14px; }
+  .x:hover { background:var(--stone-200); }
+  .qbox { margin-top:12px; background:var(--stone-100); border-radius:16px; padding:16px; font-size:16px; line-height:1.6; color:var(--stone-800); }
+  .modal-actions { margin-top:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  .modal-actions .tip { font-size:12px; color:var(--stone-500); }
+  .btn-save { background:var(--teal-900); color:#fff; border-radius:16px; padding:10px 20px; font-size:14px; font-weight:700; }
+  .btn-save:hover { background:var(--teal-800); } .btn-save:active { transform:scale(.95); }
+  .btn-save:disabled { opacity:.4; cursor:default; }
+  .btn-cancel { background:var(--stone-100); border-radius:16px; padding:10px 20px; font-size:14px; font-weight:600; }
+  .btn-cancel:hover { background:var(--stone-200); }
+  .req { color:var(--rose-500); }
+
+  .toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:50;
+    background:var(--teal-950); color:#fff; border-radius:999px; padding:10px 20px; font-size:14px; font-weight:600;
+    box-shadow:0 10px 30px rgba(0,0,0,.2); }
+  .conn { position:fixed; top:8px; right:8px; z-index:60; font-size:11px; padding:4px 10px; border-radius:999px; font-weight:600; }
+  .conn.ok { background:var(--teal-100); color:var(--teal-800); }
+  .conn.bad { background:var(--rose-100); color:var(--rose-800); }
+</style>
+</head>
+<body>
+<div id="conn" class="conn bad">connecting…</div>
+<div id="root"></div>
+
+<!-- Firebase (compat build = simple global, no bundler needed) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* ============================================================
+   HP1 SYLLABUS BINGO — standalone, self-hosted.
+   Sync via Firebase Realtime Database. No student sign-in.
+   ============================================================ */
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCQoybB7AdYYx1ue-LtNODwAmm7CdYkm0w",
+  authDomain: "bingohp1.firebaseapp.com",
+  databaseURL: "https://bingohp1-default-rtdb.firebaseio.com",
+  projectId: "bingohp1",
+  storageBucket: "bingohp1.firebasestorage.app",
+  messagingSenderId: "397455537811",
+  appId: "1:397455537811:web:79c8e1fe390aba985cff66",
+  measurementId: "G-WVSN0BRP68"
+};
+
+if (typeof firebase === "undefined") {
+  document.getElementById("conn").textContent = "offline — can't load";
+  document.getElementById("root").innerHTML =
+    '<div style="max-width:560px;margin:60px auto;padding:24px;font-family:sans-serif;text-align:center;color:#57534e;">'+
+    '<h2 style="color:#134e4a;font-size:22px;">Couldn\'t load the game</h2>'+
+    '<p style="margin-top:12px;line-height:1.6;">This page needs an internet connection to sync the class board. '+
+    'Please check your connection and refresh.</p></div>';
+  throw new Error("Firebase SDK failed to load");
+}
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* connection indicator */
+db.ref(".info/connected").on("value", (s) => {
+  const el = document.getElementById("conn");
+  if (!el) return;
+  if (s.val() === true) { el.className = "conn ok"; el.textContent = "live ✓"; setTimeout(()=>{ if(el) el.style.display="none"; },2000); }
+  else { el.style.display=""; el.className = "conn bad"; el.textContent = "connecting…"; }
+});
+
+const BOARD_SIZE = 6;
+const GAME_MINUTES = 60;
+const INSTRUCTOR_CODE = "HP1-2026";
+const ROOT = "hp1discovery";        // change this string to start an entirely fresh class board
+
+const SQUARES = [
+  { t:"ACTION", short:"Fact-check AI on the AI policy", text:"With a partner, ask AI to summarize the course AI policy. Compare the summary with the syllabus. Identify one thing AI got right or one thing it missed." }, { t:"PARTNER", short:"Most relevant learning outcome", text:"Talk to a classmate: Which Course Learning Outcome seems most relevant to your future? Record their first name and summarize in 50 words or fewer." }, { t:"ACTION", short:"One thing you learned today", text:"After completing several bingo squares together, write one thing you learned today that you did not know when you walked into class. Maximum 50 words." }, { t:"ACTION", short:"Reading → plain English for a child", text:"With a partner, choose one required reading that caught both your attention. Read the abstract (or use AI to summarize it). Write the main idea in Plain English for a curious 9-year-old child. Maximum 50 words." }, { t:"ACTION", short:"Why include the hardest reading?", text:"With a partner, choose the reading that looks most difficult. Predict why the instructor included it." }, { t:"SOLO", short:"A surprise in the syllabus", text:"Find one policy, expectation, or course feature that surprised you. Explain why." }, 
+  { t:"SOLO", short:"Program planning confidence 1–5", text:"How confident are you designing a health promotion program? Rate yourself from 1–5 and explain your rating." }, { t:"PARTNER", short:"Their program planning experience", text:"Talk to a classmate: What experience do you already have with program planning? Record their first name and summarize in 50 words or fewer." }, { t:"SOLO", short:"Improve a prompt with AI", text:"Use any AI assistant to improve a question about this course. Record your original prompt and your improved prompt." }, { t:"SOLO", short:"My Big Question (≤50 words)", text:"What is one Big Question you hope to explore in Health Promotion this term? (Maximum 50 words.)" }, { t:"SOLO", short:"Scoping review confidence 1–5", text:"How confident are you that you could complete a Rapid Scoping Review today? Rate yourself from 1 (not at all) to 5 (very confident) and explain your rating in one sentence." }, { t:"PARTNER", short:"How they focus on papers", text:"Talk to a classmate: How do you stay focused while reading academic papers? Record their first name and summarize in 50 words or fewer." }, 
+  { t:"ACTION", short:"A2: solo or paired?", text:"With a partner, decide whether Assignment 2 would be better completed individually or with a partner. Explain your reasoning." }, { t:"PARTNER", short:"Their Big Question", text:"Talk to a classmate: What Big Question in Health Promotion interests you the most? Record their first name and summarize in 50 words or fewer." }, { t:"SOLO", short:"A study habit to improve", text:"What is one study habit you want to improve this semester?" }, { t:"ACTION", short:"Compare scoping-review confidence", text:"With a partner, compare your confidence in conducting a scoping review. Whose confidence is higher, and why?" }, { t:"SOLO", short:"Confidence reading research 1–5", text:"How confident are you reading research articles? Rate yourself from 1–5 and explain why." }, { t:"ACTION", short:"A shared interest you both have", text:"With a partner, discover one professional or research interest you both share. How might this course help you explore it?" }, 
+  { t:"SOLO", short:"Find the AI policy", text:"Find the course AI policy. In one or two sentences, explain: how AI may be used in this course, and who assigns the final grades." }, { t:"ACTION", short:"Match an outcome to an assignment", text:"With a partner, choose one Course Learning Outcome. Together explain how one assignment helps students achieve it." }, { t:"PARTNER", short:"Why they chose Health Promotion", text:"Talk to a classmate: What brought you into Health Promotion? Record their first name and summarize their answer in 50 words or fewer." }, { t:"SOLO", short:"An emerging HP challenge", text:"Find one current health promotion challenge that interests you. Write one sentence explaining why you chose it." }, { t:"PARTNER", short:"Skill they want to strengthen", text:"Talk to a classmate: What professional skill do you most want to strengthen this year? Record their first name and summarize in 50 words or fewer." }, { t:"PARTNER", short:"Most challenging assignment — why?", text:"Talk to a classmate: Which assignment do you think will be the most challenging, and why? Record their first name and summarize in 50 words or fewer." }, 
+  { t:"PARTNER", short:"Their research experience", text:"Talk to a classmate: What research experience do you bring to this course? Record their first name and summarize in 50 words or fewer." }, { t:"PARTNER", short:"Feedback that helps them learn", text:"Talk to a classmate: What kind of feedback helps you learn best? Record their first name and summarize in 50 words or fewer." }, { t:"SOLO", short:"Portfolio: how many entries?", text:"Find the syllabus section describing the Learning Engagement Portfolio. How many entries are required?" }, { t:"SOLO", short:"Explain a reading to a 9-year-old", text:"Choose one required reading. Read the abstract (or ask AI to summarize it). Now explain the main idea as if you were talking to a curious 9-year-old child. Maximum 50 words." }, { t:"SOLO", short:"Ever used a logic model?", text:"Have you ever created or used a logic model? Yes or No — if yes, briefly describe when or where." }, { t:"PARTNER", short:"What they hope to gain", text:"Talk to a classmate: Besides earning a good grade, what do you hope to gain from this course? Record their first name and summarize in 50 words or fewer." }, 
+  { t:"PARTNER", short:"What they know about KT", text:"Talk to a classmate: What do you already know about Knowledge Translation? Record their first name and summarize in 50 words or fewer." }, { t:"ACTION", short:"One tip for your partner", text:"Based on your conversation, give your partner one practical suggestion that might help them succeed in this course." }, { t:"PARTNER", short:"Population they care about", text:"Talk to a classmate: Which population or community do you care most about working with? Record their first name and summarize in 50 words or fewer." }, { t:"ACTION", short:"An overlooked syllabus resource", text:"With a partner, find one syllabus resource that you think students will overlook. Explain why everyone should know about it." }, { t:"ACTION", short:"Find the late penalty (no ToC!)", text:"With a partner, and without using the Table of Contents or Search, find the syllabus section explaining the late penalty. How long did it take?" }, { t:"ACTION", short:"AI-assisted reviews explained", text:"With another student, find the syllabus section explaining AI-assisted reviews. Together write a two-sentence explanation describing: what AI reviews, what AI does not do, and who assigns grades." }, 
+];
+
+const TYPE_LABEL = { SOLO:"Solo", PARTNER:"Partner", ACTION:"Partner + Action" };
+const LETTERS = ["B","I","N","G","O","!"];
+
+/* ---- bingo lines ---- */
+const LINES = (() => {
+  const L=[], n=BOARD_SIZE;
+  for(let r=0;r<n;r++) L.push(Array.from({length:n},(_,c)=>r*n+c));
+  for(let c=0;c<n;c++) L.push(Array.from({length:n},(_,r)=>r*n+c));
+  L.push(Array.from({length:n},(_,i)=>i*n+i));
+  L.push(Array.from({length:n},(_,i)=>i*n+(n-1-i)));
+  return L;
+})();
+function hasLine(set){ return LINES.some(line=>line.every(i=>set.has(i))); }
+function slugify(s){ return s.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40); }
+function pad(n){ return String(n).padStart(2,"0"); }
+function fmt(t){ t=Math.max(0,Math.floor(t)); return Math.floor(t/60)+":"+pad(t%60); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function timeStr(iso){ try{ return new Date(iso).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}); }catch(e){ return ""; } }
+
+/* ---- app state ---- */
+const S = {
+  me:null, mySlug:null, players:{}, game:{startedAt:null},
+  instructor:false, selected:null, search:"", now:Date.now(),
+};
+
+/* ---- firebase refs ---- */
+const gameRef = db.ref(ROOT+"/game");
+const playersRef = db.ref(ROOT+"/players");
+
+gameRef.on("value", snap => { S.game = snap.val() || {startedAt:null}; render(); });
+playersRef.on("value", snap => {
+  S.players = snap.val() || {};
+  /* CHANGE: when the player's Firebase record loads, restore their saved
+     cardOrder so the card layout is stable across refreshes/rejoins.
+     cardOrder may be absent in records created before this update — fall
+     back to identity order so existing cards still work. */
+  if(S.mySlug && S.players[S.mySlug]) {
+    S.me = S.players[S.mySlug];
+    if(!S.me.cardOrder) S.me.cardOrder = Array.from({length:SQUARES.length},(_,i)=>i);
+  }
+  render();
+});
+setInterval(()=>{ S.now=Date.now(); tick(); }, 1000);
+
+/* ---- actions ---- */
+/* ---- CHANGE: per-student card randomization ----
+   shuffleCardOrder() creates a Fisher-Yates shuffle of [0..SQUARES.length-1].
+   This array (cardOrder) maps visual position → original SQUARES index.
+   Example: cardOrder[0] = 17 means cell #1 on screen shows SQUARES[17].
+   It is generated once and saved to Firebase so the student always sees the
+   same personal card even after refreshing or rejoining. The original prompt
+   IDs (SQUARES indices) are preserved in responses{} — only the display order
+   changes, so all instructor tools (feed, heatmap, CSV, winner detection) work
+   as before because they always operate on the canonical SQUARES index. */
+function shuffleCardOrder() {
+  const arr = Array.from({ length: SQUARES.length }, (_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function join(name){
+  const slug = slugify(name);
+  if(!slug) return false;
+  S.mySlug = slug;
+  const ref = playersRef.child(slug);
+  /* CHANGE: include cardOrder in the initial player record.
+     The transaction only writes if no record exists (cur is null/undefined),
+     so cardOrder is generated exactly once — on first join — and then
+     persisted in Firebase for all future sessions. */
+  const newCardOrder = shuffleCardOrder();
+  ref.transaction(cur => cur || {
+    name: name.trim(),
+    responses: {},
+    bingoAt: null,
+    blackoutAt: null,
+    cardOrder: newCardOrder,   // ← randomized card layout, saved once
+    updatedAt: new Date().toISOString()
+  });
+  S.me = { name:name.trim(), responses:{}, cardOrder: newCardOrder };
+  try { localStorage.setItem(ROOT+":myslug", slug); localStorage.setItem(ROOT+":myname", name.trim()); } catch(e){}
+  render();
+  return true;
+}
+function saveAnswer(id, text, partner){
+  const nowIso = new Date().toISOString();
+  const ref = playersRef.child(S.mySlug);
+  ref.transaction(cur => {
+    cur = cur || { name:S.me.name, responses:{}, bingoAt:null, blackoutAt:null };
+    cur.responses = cur.responses || {};
+    cur.responses[id] = { text:text.trim(), partner:partner?partner.trim():null, ts:nowIso };
+    const set = new Set(Object.keys(cur.responses).map(Number));
+    if(!cur.bingoAt && hasLine(set)) cur.bingoAt = nowIso;
+    if(!cur.blackoutAt && set.size === SQUARES.length) cur.blackoutAt = nowIso;
+    cur.updatedAt = nowIso;
+    return cur;
+  });
+}
+function startTimer(){ gameRef.set({ startedAt:new Date().toISOString(), durationMin:GAME_MINUTES }); }
+function resetGame(){
+  if(!confirm("Reset the game for EVERYONE? All cards and answers will be cleared.")) return;
+  playersRef.remove();
+  gameRef.set({ startedAt:null, durationMin:GAME_MINUTES });
+  S.me = S.mySlug ? { name:S.me.name, responses:{} } : null;
+  if(S.mySlug) playersRef.child(S.mySlug).set({ name:S.me.name, responses:{}, bingoAt:null, blackoutAt:null, updatedAt:new Date().toISOString() });
+}
+function exportCSV(){
+  const rows = [["Player","Square #","Type","Prompt","Answer","Partner/TA","Submitted at","Bingo at"]];
+  Object.values(S.players).forEach(p => {
+    const entries = Object.entries(p.responses||{}).sort((a,b)=>Number(a[0])-Number(b[0]));
+    if(entries.length===0) rows.push([p.name,"","","","(joined, no answers yet)","","",p.bingoAt||""]);
+    entries.forEach(([id,r]) => rows.push([p.name, Number(id)+1, SQUARES[+id].t, SQUARES[+id].text, r.text, r.partner||"", r.ts, p.bingoAt||""]));
+  });
+  const csv = rows.map(r => r.map(c => '"'+String(c==null?"":c).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "hp1-bingo-answers.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+
+/* ---- derived ---- */
+function remaining(){
+  if(!S.game || !S.game.startedAt) return GAME_MINUTES*60;
+  const el = (S.now - new Date(S.game.startedAt).getTime())/1000;
+  return Math.max(0, (S.game.durationMin||GAME_MINUTES)*60 - el);
+}
+function myCompletedSet(){ return new Set(Object.keys((S.me&&S.me.responses)||{}).map(Number)); }
+function winnersList(){
+  return Object.values(S.players).filter(p=>p.bingoAt).sort((a,b)=>new Date(a.bingoAt)-new Date(b.bingoAt)).slice(0,3);
+}
+function rosterList(){
+  return Object.values(S.players).sort((a,b)=>
+    Object.keys(b.responses||{}).length - Object.keys(a.responses||{}).length || a.name.localeCompare(b.name));
+}
+
+/* just update the timer text without full re-render */
+function tick(){
+  const t = document.getElementById("timer");
+  if(!t) return;
+  const rem = remaining();
+  const up = S.game.startedAt && rem<=0;
+  const run = S.game.startedAt && rem>0;
+  t.textContent = fmt(rem);
+  t.className = "timer " + (up?"up":run?"run":"idle");
+  const toast = document.getElementById("toast");
+  if(up && !toast){ const d=document.createElement("div"); d.id="toast"; d.className="toast"; d.textContent="Time's up — pens down. Check the podium for winners."; document.body.appendChild(d); }
+  if(!up && toast){ toast.remove(); }
+}
+
+/* ---- render ---- */
+function render(){
+  const root = document.getElementById("root");
+  if(!S.me){ root.innerHTML = joinScreen(); wireJoin(); return; }
+  root.innerHTML = gameScreen();
+  wireGame();
+  tick();
+}
+
+function instructionsHTML(){
+  const steps = ["Choose your name to join","Click any bingo square","Complete the task on it","Type your answer &amp; save","First 3 bingo lines win 🏆"];
+  return '<div class="instr"><div class="lbl">How to play</div><ol>'+
+    steps.map((s,i)=>'<li><span class="num">'+(i+1)+'</span>'+s+'</li>').join('')+'</ol></div>';
+}
+
+function joinScreen(){
+  return '<div class="join-bg"><div class="join-inner">'+
+    instructionsHTML()+
+    '<div class="join-card">'+
+      '<div class="eyebrow">CHL5103H · Health Promotion 1 · Fall 2026</div>'+
+      '<h1 class="title serif">Discovery Bingo</h1>'+
+      '<p class="sub">A deep dive into the syllabus you already read three times.</p>'+
+      '<label class="fld">Your name <span>(first name + last initial, e.g. "Priya M")</span></label>'+
+      '<input class="name" id="nameInput" placeholder="Type your name" autocomplete="off" />'+
+      '<div class="err hidden" id="joinErr"></div>'+
+      '<button class="btn-primary" id="joinBtn">Get my card →</button>'+
+      '<p class="fineprint">Heads up: your name and answers are shared — the whole class and the instructor can see them on the live feed.</p>'+
+    '</div>'+
+  '</div></div>';
+}
+
+function gameScreen(){
+  const done = myCompletedSet();
+  const rem = remaining();
+  const up = S.game.startedAt && rem<=0, run = S.game.startedAt && rem>0;
+  const myBingo = S.me && S.me.bingoAt;
+
+  /* CHANGE: get this student's personal card order (visual position → SQUARES index).
+     Falls back to identity order if cardOrder is not yet loaded from Firebase. */
+  const cardOrder = (S.me && S.me.cardOrder && S.me.cardOrder.length === SQUARES.length)
+    ? S.me.cardOrder
+    : Array.from({length:SQUARES.length},(_,i)=>i);
+
+  let html = '<div class="wrap">';
+  html += instructionsHTML();
+
+  /* SECTION ORDER:
+     1. Header
+     2. Countdown timer (inside header)
+     3. Instructor controls (instructor only)
+     4. Winner's Podium            ← MOVED UP (was after bingo card)
+     5. Live Leaderboard           ← MOVED UP (was after bingo card)
+     6. Bingo card
+     7. Progress bar (inside bingo card)
+     8. Instructor-only panels (Live Answer Feed + Heatmap) */
+
+  /* ── 1 & 2: header + timer ── */
+  html += '<div class="card hdr">'+
+    '<div><div class="eyebrow">CHL5103H · Fall 2026</div><h1 class="serif">Discovery Bingo</h1></div>'+
+    '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">'+
+      '<div id="timer" class="timer '+(up?"up":run?"run":"idle")+'">'+fmt(rem)+'</div>'+
+      '<div class="whoami"><b>'+esc(S.me.name)+'</b>'+(myBingo?'<span class="badge-bingo">BINGO ★</span>':'')+'</div>'+
+      (S.instructor
+        ? '<span class="mode-pill">Instructor mode</span>'
+        : '<div class="instr-pop"><button class="btn-ghost" id="instrToggle">Instructor</button>'+
+          '<div class="menu hidden" id="instrMenu">'+
+            '<label style="font-size:12px;color:var(--stone-600);">Instructor code</label>'+
+            '<input class="code" id="codeInput" type="password" style="margin-top:4px;font-size:14px;padding:8px 12px;" />'+
+            '<button class="btn-primary" id="codeBtn" style="margin-top:8px;padding:8px;font-size:14px;">Unlock dashboard</button>'+
+          '</div></div>')+
+    '</div>'+
+  '</div>';
+
+  /* ── 3: instructor controls ── */
+  if(S.instructor){
+    const n = Object.keys(S.players).length;
+    html += '<div class="ctrls">'+
+      '<span class="ttl">Controls</span>'+
+      '<button class="b-white" id="startBtn">'+(S.game.startedAt?"Restart 60:00 timer":"Start 60:00 timer")+'</button>'+
+      '<button class="b-rose" id="resetBtn">Reset game for everyone</button>'+
+      '<button class="b-amber" id="exportBtn">Export answers (CSV)</button>'+
+      '<span class="meta">'+n+' player'+(n===1?"":"s")+' · updates live</span>'+
+    '</div>';
+  }
+
+  /* ── 4 & 5: Winner's Podium + Class Leaderboard (ABOVE bingo card) ── */
+  html += '<div class="panels'+(S.instructor?' instr3':'')+'">';
+
+  /* podium */
+  const wins = winnersList();
+  html += '<div class="card panel"><h2 class="serif">Winner\'s podium</h2>'+
+    '<p class="note">First three players to complete any line.</p>';
+  for(let i=0;i<3;i++){
+    const w = wins[i];
+    html += '<div class="podium-row'+(w?' win':'')+'">'+
+      '<div class="podium-left"><span class="rank">'+(i+1)+'</span>'+
+        '<div><div class="podium-name">'+(w?esc(w.name):"Open")+'</div>'+
+        '<div class="podium-sub">'+(w?("Bingo at "+timeStr(w.bingoAt)):"No bingo yet")+'</div></div></div>'+
+      (w&&w.blackoutAt?'<span class="black">BLACKOUT</span>':'')+
+    '</div>';
+  }
+  html += '</div>';
+
+  /* leaderboard */
+  const roster = rosterList();
+  html += '<div class="card panel"><h2 class="serif">Class leaderboard</h2>'+
+    '<div class="scroll" style="margin-top:8px;">';
+  if(roster.length===0) html += '<p class="note">Waiting for players to join…</p>';
+  roster.forEach(p=>{
+    const c = Object.keys(p.responses||{}).length;
+    html += '<div class="lb-row"><div style="flex:1;min-width:0;">'+
+      '<div class="nm"><span style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+esc(p.name)+'</span>'+
+        (p.bingoAt?'<span class="mini-bingo">BINGO</span>':'')+'</div>'+
+      '<div class="lb-bar"><div style="width:'+(c/SQUARES.length*100)+'%"></div></div></div>'+
+      '<span class="lb-count">'+c+'/'+SQUARES.length+'</span></div>';
+  });
+  html += '</div></div>';
+
+  html += '</div>'; /* close panels (podium + leaderboard) */
+
+  /* ── 6 & 7: Bingo card + progress bar ── */
+  /* CHANGE: the grid iterates over cardOrder (visual positions 0..N-1).
+     cardOrder[pos] gives the canonical SQUARES index for that cell.
+     - data-id stores the canonical SQUARES index so saveAnswer() and
+       the modal use the same index that responses{} and the instructor
+       tools rely on.
+     - done.has(sqId) checks against the canonical index, so completed
+       squares are highlighted correctly regardless of card layout. */
+  html += '<div class="card board-wrap">'+
+    '<div class="board-top">'+
+      '<div class="lead">My card · <span style="font-family:ui-monospace,monospace;">'+done.size+'/'+SQUARES.length+'</span>'+(myBingo?' <span style="color:#f59e0b;">★ Bingo!</span>':'')+'</div>'+
+      '<div class="legend">'+Object.keys(TYPE_LABEL).map(k=>'<span><span class="dot '+k+'"></span>'+TYPE_LABEL[k]+'</span>').join('')+'</div>'+
+    '</div>'+
+    '<div class="bingo-hdr">'+LETTERS.map(L=>'<div>'+L+'</div>').join('')+'</div>'+
+    '<div class="grid">'+
+      cardOrder.map((sqId)=>{
+        /* sqId = canonical SQUARES index for this visual cell */
+        const sq = SQUARES[sqId];
+        const isDone = done.has(sqId);
+        return '<button class="sq'+(isDone?' done':'')+'" data-id="'+sqId+'" title="'+esc(sq.text)+'">'+
+          '<div class="sq-top"><span class="sq-num">'+(sqId+1)+'</span>'+
+            (isDone?'<span class="sq-check">✓</span>':'<span class="dot '+sq.t+'"></span>')+'</div>'+
+          '<div class="sq-txt">'+esc(sq.text)+'</div>'+
+        '</button>';
+      }).join('')+
+    '</div>'+
+    '<div class="progress"><div style="width:'+(done.size/SQUARES.length*100)+'%"></div></div>'+
+  '</div>';
+
+  /* ── 8: Instructor-only panels (Live Answer Feed + Heatmap) ── */
+  if(S.instructor){
+    html += '<div class="panels instr3">';
+
+    const q = S.search.trim().toLowerCase();
+    let feed = [];
+    Object.values(S.players).forEach(p => Object.entries(p.responses||{}).forEach(([id,r])=>feed.push({player:p.name,squareId:+id,...r})));
+    feed.sort((a,b)=>new Date(b.ts)-new Date(a.ts));
+    if(q) feed = feed.filter(r=> r.player.toLowerCase().includes(q) || (r.text||"").toLowerCase().includes(q) || SQUARES[r.squareId].text.toLowerCase().includes(q) || (r.partner||"").toLowerCase().includes(q));
+    html += '<div class="card panel"><h2 class="serif">Live answer feed</h2>'+
+      '<input class="search" id="searchInput" placeholder="Search by name, square, or answer…" value="'+esc(S.search)+'" />'+
+      '<div class="scroll" style="max-height:440px;margin-top:8px;">';
+    if(feed.length===0) html += '<p class="note">No answers yet.</p>';
+    feed.forEach(r=>{
+      const t = SQUARES[r.squareId].t;
+      html += '<div class="feed-item"><div class="feed-top">'+
+        '<div class="feed-name">'+esc(r.player)+' <span style="font-weight:400;color:var(--stone-500);">· #'+(r.squareId+1)+'</span></div>'+
+        '<span class="type-pill type-'+t+'">'+t+'</span></div>'+
+        '<div class="feed-q">'+esc(SQUARES[r.squareId].text)+'</div>'+
+        '<div class="feed-a">'+esc(r.text)+'</div>'+
+        '<div class="feed-meta">'+(r.partner?("With: "+esc(r.partner)+" · "):"")+timeStr(r.ts)+'</div>'+
+      '</div>';
+    });
+    html += '</div></div>';
+
+    /* heatmap — uses canonical SQUARES indices, unaffected by per-student card order */
+    const counts = Array(SQUARES.length).fill(0);
+    Object.values(S.players).forEach(p=>Object.keys(p.responses||{}).forEach(id=>counts[+id]++));
+    const max = Math.max(1,...counts);
+    html += '<div class="card panel"><h2 class="serif">Square heatmap</h2>'+
+      '<p class="note">How many players completed each square — spot the ones nobody is touching.</p>'+
+      '<div class="heat">'+
+      counts.map((c,id)=>{ const pct=c/max; const dark=pct>0.5;
+        return '<div title="#'+(id+1)+': '+esc(SQUARES[id].text)+'" style="background:rgba(19,78,74,'+(0.08+pct*0.82).toFixed(2)+');color:'+(dark?"#fff":"#1c1917")+';">'+
+          '<span style="font-size:9px;opacity:.7;">#'+(id+1)+'</span>'+c+'</div>';
+      }).join('')+
+      '</div></div>';
+
+    html += '</div>'; /* close instructor panels */
+  }
+
+  html += '</div>'; /* wrap */
+
+  /* modal — data-id is always the canonical SQUARES index */
+  if(S.selected!=null){
+    const sq = SQUARES[S.selected];
+    const needsPartner = sq.t==="PARTNER"||sq.t==="ACTION";
+    const prev = (S.me.responses||{})[S.selected]||{};
+    html += '<div class="overlay" id="overlay"><div class="modal" id="modal">'+
+      '<div class="modal-top"><div>'+
+        '<span class="type-pill type-'+sq.t+'">'+TYPE_LABEL[sq.t]+'</span>'+
+        '<h3 class="serif">Square #'+(S.selected+1)+'</h3></div>'+
+        '<button class="x" id="modalX">✕</button></div>'+
+      '<div class="qbox">'+esc(sq.text)+'</div>'+
+      (needsPartner
+        ? '<label class="fld">'+"Classmate's name"+' <span class="req">*</span></label>'+
+          '<input class="text" id="partnerInput" placeholder="Who did you talk to?" value="'+esc(prev.partner||"")+'" />'
+        : '')+
+      '<label class="fld">Your answer <span class="req">*</span></label>'+
+      '<textarea class="text" id="answerInput" rows="4" placeholder="What did you find, hear, or think? Keep it brief.">'+esc(prev.text||"")+'</textarea>'+
+      '<div class="modal-actions"><span class="tip">Shared with the class · TAs will spot-check answers.</span>'+
+        '<div style="display:flex;gap:8px;">'+
+          '<button class="btn-cancel" id="cancelBtn">Cancel</button>'+
+          '<button class="btn-save" id="saveBtn">'+(prev.text?"Update answer":"✓ Mark complete")+'</button>'+
+        '</div></div>'+
+    '</div></div>';
+  }
+
+  return html;
+}
+
+/* ---- wiring ---- */
+function wireJoin(){
+  const inp = document.getElementById("nameInput");
+  const btn = document.getElementById("joinBtn");
+  const err = document.getElementById("joinErr");
+  try { const n=localStorage.getItem(ROOT+":myname"); if(n){ inp.value=n; } } catch(e){}
+  function go(){
+    const v = inp.value.trim();
+    if(!v){ err.textContent="Enter your name to join."; err.classList.remove("hidden"); return; }
+    if(!join(v)){ err.textContent="Please use letters or numbers in your name."; err.classList.remove("hidden"); }
+  }
+  btn.onclick = go;
+  inp.onkeydown = e => { if(e.key==="Enter") go(); };
+  inp.focus();
+}
+
+function wireGame(){
+  document.querySelectorAll(".sq").forEach(b=>{
+    b.onclick = ()=>{ S.selected = +b.dataset.id; render(); };
+  });
+
+  const it = document.getElementById("instrToggle");
+  if(it){
+    const menu = document.getElementById("instrMenu");
+    it.onclick = (e)=>{ e.stopPropagation(); menu.classList.toggle("hidden"); const ci=document.getElementById("codeInput"); if(ci) ci.focus(); };
+    document.addEventListener("click", ()=>menu.classList.add("hidden"), {once:true});
+    menu.onclick = e=>e.stopPropagation();
+    const cb = document.getElementById("codeBtn");
+    const ci = document.getElementById("codeInput");
+    const tryCode = ()=>{ if(ci.value===INSTRUCTOR_CODE){ S.instructor=true; render(); } else { ci.style.borderColor="var(--rose-500)"; } };
+    cb.onclick = tryCode;
+    ci.onkeydown = e=>{ if(e.key==="Enter") tryCode(); };
+  }
+
+  const sb=document.getElementById("startBtn"); if(sb) sb.onclick=startTimer;
+  const rb=document.getElementById("resetBtn"); if(rb) rb.onclick=resetGame;
+  const eb=document.getElementById("exportBtn"); if(eb) eb.onclick=exportCSV;
+  const si=document.getElementById("searchInput"); if(si) si.oninput=e=>{ S.search=e.target.value; /* light: re-render */ render(); const n=document.getElementById("searchInput"); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length);} };
+
+  /* modal */
+  if(S.selected!=null){
+    const close=()=>{ S.selected=null; render(); };
+    document.getElementById("modalX").onclick=close;
+    document.getElementById("cancelBtn").onclick=close;
+    document.getElementById("overlay").onclick=e=>{ if(e.target.id==="overlay") close(); };
+    document.getElementById("modal").onclick=e=>e.stopPropagation();
+    const sq = SQUARES[S.selected];
+    const needsPartner = sq.t==="PARTNER"||sq.t==="ACTION";
+    const ans=document.getElementById("answerInput");
+    const partner=needsPartner?document.getElementById("partnerInput"):null;
+    const save=document.getElementById("saveBtn");
+    save.onclick=()=>{
+      const a=ans.value.trim();
+      if(!a){ ans.style.borderColor="var(--rose-500)"; return; }
+      if(needsPartner && !partner.value.trim()){ partner.style.borderColor="var(--rose-500)"; return; }
+      saveAnswer(S.selected, a, partner?partner.value:null);
+      S.selected=null; render();
+    };
+    (partner||ans).focus();
+  }
+}
+
+/* try auto-rejoin from last time */
+(function(){
+  try {
+    const slug=localStorage.getItem(ROOT+":myslug");
+    const name=localStorage.getItem(ROOT+":myname");
+    /* CHANGE: restore minimal S.me state so the game screen renders
+       immediately. cardOrder will be overwritten with the real Firebase
+       value once the playersRef listener fires above. We use a temporary
+       identity order here to avoid a blank card flash. */
+    if(slug && name){
+      S.mySlug=slug;
+      S.me={name:name, responses:{}, cardOrder:Array.from({length:SQUARES.length},(_,i)=>i)};
+    }
+  } catch(e){}
+  render();
+})();
+</script>
+</body>
+</html>
